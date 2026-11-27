@@ -14,7 +14,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddDbContext<WideWorldContext>(options => options.UseSqlServer("WWIConString"));
+//builder.Services.AddDbContext<WideWorldContext>(options => options.UseSqlServer("WWIConString"));
+builder.Services.AddDbContext<WideWorldContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("WWIConString"),
+        sqlOptions => sqlOptions.CommandTimeout(120)));
 
 //register dependency injection
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
@@ -36,7 +40,27 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Allow requests from the Angular application.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngularDev", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 var app = builder.Build();
+
+app.UseRouting();
+
+// Apply the Angular CORS policy.
+app.UseCors("AllowAngularDev");
+
+app.UseAuthorization();
+
+app.MapControllers();
 
 app.UseSwagger();
 app.UseSwaggerUI();
@@ -47,7 +71,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 
 app.UseAuthorization();
 

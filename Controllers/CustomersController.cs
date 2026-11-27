@@ -16,5 +16,16 @@ namespace WWI.WebAPI.Controllers
             _customerService = service;
             _logger = logger;
         }
+
+        // GET: api/Customers
+        // Retrieve customers through the service.
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var customers = await _customerService.GetAllAsync();
+
+            // Return HTTP 200 with the customer data.
+            return Ok(customers);
+        }
     }
 }
