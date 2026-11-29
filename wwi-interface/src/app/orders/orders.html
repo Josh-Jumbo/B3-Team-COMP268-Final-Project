@@ -1,0 +1,71 @@
+<div class="page-container">
+  <h2>Orders</h2>
+
+  <!-- placeholder tells the user which data types to enter (instructor feedback) -->
+  <input #searchInput
+    type="text"
+    class="search-bar"
+    placeholder="Enter customer name (text) or customer ID (number)"
+    [value]="searchTerm()"
+    (input)="searchTerm.set(searchInput.value)" />
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  @if (matches().length > 0) {
+    <ul class="match-list">
+      @for (c of matches(); track c.customerId) {
+        <li>
+          <button type="button" (click)="selectCustomer(c)">
+            {{ c.customerName }} <span class="muted">(#{{ c.customerId }})</span>
+          </button>
+        </li>
+      }
+    </ul>
+  } @else if (searchTerm().trim() && customers().length > 0) {
+    <p class="muted">No customers match "{{ searchTerm() }}".</p>
+  }
+
+  @if (selectedCustomer(); as customer) {
+    <h3>Orders for {{ customer.customerName }} <span class="muted">(#{{ customer.customerId }})</span></h3>
+
+    @if (loading()) { <p>Loading orders...</p> }
+
+    @for (order of orders(); track order.orderId) {
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>Order #</th><th>Order Date</th><th>Expected Delivery</th><th>Customer PO</th>
+            <th>Description</th><th>Quantity</th><th>Unit Price</th><th>Line Total</th><th>Order Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of order.orderLines; track line.orderLineId) {
+            <tr>
+              <td>{{ order.orderId }}</td>
+              <td>{{ order.orderDate | date:'mediumDate' }}</td>
+              <td>{{ order.expectedDeliveryDate | date:'mediumDate' }}</td>
+              <td>{{ order.customerPurchaseOrderNumber || '—' }}</td>
+              <td>{{ line.description }}</td>
+              <td class="num">{{ line.quantity }}</td>
+              <td class="num">{{ line.unitPrice | currency }}</td>
+              <td class="num">{{ (line.unitPrice ?? 0) * line.quantity | currency }}</td>
+              <td class="num"><strong>{{ calculateOrderTotal(order) | currency }}</strong></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @empty {
+      @if (!loading() && !error()) { <p>This customer has no orders.</p> }
+    }
+
+    @if (totalCount() > 0) {
+      <div class="pager">
+        <button type="button" (click)="previous()" [disabled]="!hasPrevious() || loading()">Previous</button>
+        <span>Page {{ page() }} of {{ totalPages() }} ({{ totalCount() }} orders)</span>
+        <button type="button" (click)="next()" [disabled]="!hasNext() || loading()">Next</button>
+      </div>
+    }
+  }
+</div>
