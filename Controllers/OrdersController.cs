@@ -51,5 +51,24 @@ namespace WWI.WebAPI.Controllers
 
             return Ok(order);
         }
+
+        // GET: api/Orders/customer/938?page=2&pageSize=5
+        // One page of a single customer's orders, newest first (User Story 3).
+        [HttpGet("customer/{customerId:int}")]
+        public async Task<ActionResult<PagedResultDTO<OrderDTO>>> GetPagedByCustomer(
+            int customerId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 5)
+        {
+            // Keep the values in a sensible range.
+            if (page < 1) page = 1;
+            if (pageSize < 1) pageSize = 5;
+            if (pageSize > 50) pageSize = 50;
+
+            var result =
+                await _orderService.GetPagedByCustomerAsync(customerId, page, pageSize);
+
+            return Ok(result);
+        }
     }
 }

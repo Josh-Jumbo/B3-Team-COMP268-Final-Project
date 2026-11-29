@@ -48,6 +48,30 @@ namespace WWI.WebAPI.Repositories
                 .ThenByDescending(order => order.OrderId)
                 .ToListAsync();
         }
+
+        // Retrieve ONE PAGE of the selected customer's orders (User Story 3).
+        public async Task<(IEnumerable<Order> Items, int TotalCount)> GetPagedByCustomerAsync(
+            int customerId, int page, int pageSize)
+        {
+            // Only this customer's orders.
+            var query = _context.Orders
+                .AsNoTracking()
+                .Where(order => order.CustomerId == customerId);
+
+            // Total number of orders for the customer (used for "Page x of y").
+            var totalCount = await query.CountAsync();
+
+            // Newest first; OrderId breaks ties so paging is stable.
+            // Skip jumps over the earlier pages, Take returns one page.
+            var items = await query
+                .Include(order => order.OrderLines)
+                .OrderByDescending(order => order.OrderDate)
+                .ThenByDescending(order => order.OrderId)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalCount);
+        }
     }
 }
-

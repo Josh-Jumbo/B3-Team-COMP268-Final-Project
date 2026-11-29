@@ -49,6 +49,25 @@ namespace WWI.WebAPI.Services
             return orders.Select(order => MapToDTO(order)).ToList();
         }
 
+        // Retrieve ONE PAGE of a customer's orders and convert them into DTOs (User Story 3).
+        public async Task<PagedResultDTO<OrderDTO>> GetPagedByCustomerAsync(
+            int customerId, int page, int pageSize)
+        {
+            var (orders, totalCount) =
+                await _orderRepo.GetPagedByCustomerAsync(customerId, page, pageSize);
+
+            return new PagedResultDTO<OrderDTO>
+            {
+                Items = orders.Select(order => MapToDTO(order)).ToList(),
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = totalCount,
+
+                // Round up: 103 orders at 5 per page = 21 pages.
+                TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
+            };
+        }
+
         // Reuse this mapping so all methods return the same fields.
         private OrderDTO MapToDTO(Order order)
         {
