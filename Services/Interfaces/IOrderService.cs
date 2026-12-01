@@ -13,5 +13,8 @@ namespace WWI.WebAPI.Services.Interfaces
         // User Story 3: one page of a customer's orders (newest first)
         Task<PagedResultDTO<OrderDTO>> GetPagedByCustomerAsync(
             int customerId, int page, int pageSize);
+
+        // User Story 1,  create a new order from a previous order.
+        Task<OrderDTO> ReorderAsync(ReorderRequestDTO request);
     }
 }

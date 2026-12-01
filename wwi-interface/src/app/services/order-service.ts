@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Order } from '../models/order';
 import { PagedResult } from '../models/paged-result';
+import { ReorderRequest } from '../models/reorder-request';
 
 @Injectable({
   providedIn: 'root'
@@ -24,5 +25,12 @@ export class OrderService {
     return this.http.get<PagedResult<Order>>(`${this.apiUrl}/customer/${customerId}`, {
       params: { page: page.toString(), pageSize: pageSize.toString() }
     });
-  }
+
+    }
+    // User Story 1: save a new order copied from a previous order.
+reorder(request: ReorderRequest): Observable<Order> {
+  return this.http.post<Order>(`${this.apiUrl}/reorder`, request);
+}
+
+    
 }

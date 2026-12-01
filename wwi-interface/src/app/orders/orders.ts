@@ -29,6 +29,19 @@ export class Orders implements OnInit {
   loading = signal(false);
   error = signal('');
 
+reorderSource = signal<Order | null>(null);
+reorderPo = signal('');
+reorderLines = signal<ReorderDraftLine[]>([]);
+
+confirmOpen = signal(false);
+saving = signal(false);
+successMessage = signal('');
+formError = signal('');
+
+reorderTotal = computed(() =>
+  this.reorderLines().reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
+);
+
   // customers matching the search box (first 10 shown)
   matches = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -65,6 +78,82 @@ export class Orders implements OnInit {
     return order.orderLines?.reduce((sum, l) => sum + (l.unitPrice ?? 0) * l.quantity, 0) ?? 0;
   }
 
+
+updateQuantity(stockItemId: number, value: string) {
+  const quantity = Number(value);
+  this.reorderLines.update(lines =>
+    lines.map(line => line.stockItemId === stockItemId
+      ? { ...line, quantity: Number.isFinite(quantity) ? quantity : 0 }
+      : line)
+  );
+}
+
+removeLine(stockItemId: number) {
+  this.reorderLines.update(lines => lines.filter(line => line.stockItemId !== stockItemId));
+}
+
+startReorder(order: Order) {
+  this.successMessage.set('');
+  this.formError.set('');
+  this.confirmOpen.set(false);
+  this.reorderSource.set(order);
+  this.reorderPo.set('');
+  this.reorderLines.set(order.orderLines.map(line => ({
+    stockItemId: line.stockItemId,
+    description: line.description,
+    unitPrice: line.unitPrice ?? 0,
+    quantity: line.quantity
+  })));
+}
+
+cancelReorder() {
+  this.reorderSource.set(null);
+  this.reorderLines.set([]);
+  this.reorderPo.set('');
+  this.confirmOpen.set(false);
+  this.formError.set('');
+}
+
+reviewReorder() {
+  if (this.reorderLines().length === 0) {
+    this.formError.set('At least one line is required.');
+    return;
+  }
+  if (this.reorderLines().some(line => line.quantity < 1)) {
+    this.formError.set('Every quantity must be at least 1.');
+    return;
+  }
+  this.formError.set('');
+  this.confirmOpen.set(true);
+}
+
+saveReorder() {
+  const source = this.reorderSource();
+  if (!source || this.saving()) return;
+
+  const po = this.reorderPo().trim();
+  this.saving.set(true);
+  this.orderService.reorder({
+    sourceOrderId: source.orderId,
+    customerPurchaseOrderNumber: po || undefined,
+    lines: this.reorderLines().map(line => ({
+      stockItemId: line.stockItemId,
+      quantity: line.quantity
+    }))
+  }).subscribe({
+    next: (created) => {
+      this.successMessage.set(`Order #${created.orderId} was created.`);
+      this.saving.set(false);
+      this.cancelReorder();
+      this.loadPage(1);
+    },
+    error: () => {
+      this.saving.set(false);
+      this.formError.set('Could not save the reorder. Is the API running?');
+    }
+  });
+}
+
   private loadPage(page: number) {
     const customer = this.selectedCustomer();
     if (!customer) return;
@@ -85,4 +174,10 @@ export class Orders implements OnInit {
       }
     });
   }
+}
+interface ReorderDraftLine {
+  stockItemId: number;
+  description: string;
+  unitPrice: number;
+  quantity: number;
 }

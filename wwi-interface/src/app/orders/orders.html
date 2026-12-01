@@ -1,7 +1,6 @@
 <div class="page-container">
   <h2>Orders</h2>
 
-  <!-- placeholder tells the user which data types to enter (instructor feedback) -->
   <input #searchInput
     type="text"
     class="search-bar"
@@ -30,6 +29,10 @@
   @if (selectedCustomer(); as customer) {
     <h3>Orders for {{ customer.customerName }} <span class="muted">(#{{ customer.customerId }})</span></h3>
 
+    @if (successMessage()) {
+      <p class="success">{{ successMessage() }}</p>
+    }
+
     @if (loading()) { <p>Loading orders...</p> }
 
     @for (order of orders(); track order.orderId) {
@@ -56,6 +59,10 @@
           }
         </tbody>
       </table>
+
+      <div class="order-actions">
+        <button type="button" (click)="startReorder(order)">Reorder</button>
+      </div>
     } @empty {
       @if (!loading() && !error()) { <p>This customer has no orders.</p> }
     }
@@ -66,6 +73,53 @@
         <span>Page {{ page() }} of {{ totalPages() }} ({{ totalCount() }} orders)</span>
         <button type="button" (click)="next()" [disabled]="!hasNext() || loading()">Next</button>
       </div>
+    }
+
+    @if (reorderSource(); as source) {
+      <section class="reorder-form">
+        <h3>Reorder order #{{ source.orderId }}</h3>
+        <p class="muted">Prices are copied from the original order. Change quantities or remove lines. Nothing is saved until you confirm.</p>
+
+        <label>
+          New purchase order number
+          <input type="text" maxlength="20" [value]="reorderPo()" (input)="reorderPo.set($any($event.target).value)" />
+        </label>
+
+        @if (formError()) {
+          <p class="error">{{ formError() }}</p>
+        }
+
+        <table class="orders-table">
+          <thead>
+            <tr><th>Description</th><th>Quantity</th><th>Unit Price</th><th>Line Total</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (line of reorderLines(); track line.stockItemId) {
+              <tr>
+                <td>{{ line.description }}</td>
+                <td><input type="number" min="1" [value]="line.quantity" (input)="updateQuantity(line.stockItemId, $any($event.target).value)" /></td>
+                <td class="num">{{ line.unitPrice | currency }}</td>
+                <td class="num">{{ line.unitPrice * line.quantity | currency }}</td>
+                <td><button type="button" (click)="removeLine(line.stockItemId)">Remove</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <p><strong>New order total: {{ reorderTotal() | currency }}</strong></p>
+        <button type="button" (click)="reviewReorder()">Review order</button>
+        <button type="button" class="secondary" (click)="cancelReorder()">Cancel</button>
+
+        @if (confirmOpen()) {
+          <div class="confirm-box">
+            <p>Save this reorder of order #{{ source.orderId }} for {{ reorderTotal() | currency }}?</p>
+            <button type="button" (click)="saveReorder()" [disabled]="saving()">
+              {{ saving() ? 'Saving...' : 'Save reorder' }}
+            </button>
+            <button type="button" class="secondary" (click)="confirmOpen.set(false)" [disabled]="saving()">Go back</button>
+          </div>
+        }
+      </section>
     }
   }
 </div>

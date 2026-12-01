@@ -68,6 +68,75 @@ namespace WWI.WebAPI.Services
             };
         }
 
+        //  copy a previous order into a new order.Prices, tax rate, and package type come from the original lines.
+        // The customer may change quantities, and set a new PO number.
+        public async Task<OrderDTO> ReorderAsync(ReorderRequestDTO request)
+        {
+            if (request.Lines == null || request.Lines.Count == 0)
+            {
+                throw new ArgumentException("At least one order line is required.");
+            }
+
+            var source = await _orderRepo.GetByIdAsync(request.SourceOrderId);
+
+            if (source == null)
+            {
+                throw new KeyNotFoundException(
+                    $"Order {request.SourceOrderId} was not found.");
+            }
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+
+            var newOrder = new Order
+            {
+                CustomerId = source.CustomerId,
+                SalespersonPersonId = source.SalespersonPersonId,
+                ContactPersonId = source.ContactPersonId,
+                OrderDate = today,
+                ExpectedDeliveryDate = today.AddDays(1),
+                CustomerPurchaseOrderNumber = request.CustomerPurchaseOrderNumber,
+                IsUndersupplyBackordered = source.IsUndersupplyBackordered,
+                Comments = source.Comments,
+                DeliveryInstructions = source.DeliveryInstructions,
+                LastEditedBy = source.LastEditedBy,
+                LastEditedWhen = DateTime.Now
+            };
+
+            foreach (var requested in request.Lines)
+            {
+                if (requested.Quantity < 1)
+                {
+                    throw new ArgumentException("Quantity must be at least 1.");
+                }
+
+                var sourceLine = source.OrderLines
+                    .FirstOrDefault(line => line.StockItemId == requested.StockItemId);
+
+                if (sourceLine == null)
+                {
+                    throw new ArgumentException(
+                        $"Stock item {requested.StockItemId} is not on order {source.OrderId}.");
+                }
+
+                newOrder.OrderLines.Add(new OrderLine
+                {
+                    StockItemId = sourceLine.StockItemId,
+                    Description = sourceLine.Description,
+                    PackageTypeId = sourceLine.PackageTypeId,
+                    Quantity = requested.Quantity,
+                    UnitPrice = sourceLine.UnitPrice,
+                    TaxRate = sourceLine.TaxRate,
+                    PickedQuantity = 0,
+                    LastEditedBy = sourceLine.LastEditedBy,
+                    LastEditedWhen = DateTime.Now
+                });
+            }
+
+            var saved = await _orderRepo.AddAsync(newOrder);
+
+            return MapToDTO(saved);
+        }
+
         // Reuse this mapping so all methods return the same fields.
         private OrderDTO MapToDTO(Order order)
         {
@@ -87,6 +156,7 @@ namespace WWI.WebAPI.Services
                     {
                         OrderLineId = line.OrderLineId,
                         OrderId = line.OrderId,
+                        StockItemId = line.StockItemId,
                         Description = line.Description,
                         Quantity = line.Quantity,
                         UnitPrice = line.UnitPrice

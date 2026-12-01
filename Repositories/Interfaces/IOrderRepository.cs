@@ -14,6 +14,9 @@ namespace WWI.WebAPI.Repositories.Interfaces
         // plus the customer's total number of orders.
         Task<(IEnumerable<Order> Items, int TotalCount)> GetPagedByCustomerAsync(
             int customerId, int page, int pageSize);
+
+        // User Story 1 t0 save a new order together with its order lines.
+        Task<Order> AddAsync(Order order);
     }
 
 
