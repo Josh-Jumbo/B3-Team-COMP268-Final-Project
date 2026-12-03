@@ -27,3 +27,5 @@
 .success { color: #0b6b2f; font-weight: 600; }
 .secondary { background: #6c757d !important; }
 .confirm-box { margin-top: 1rem; padding: 0.75rem; border: 1px solid #0056b3; border-radius: 6px; background: #f4f8fc; }
+.order-actions a { display: inline-block; padding: 6px 14px; border-radius: 4px;
+  background: #0056b3; color: #fff; text-decoration: none; }

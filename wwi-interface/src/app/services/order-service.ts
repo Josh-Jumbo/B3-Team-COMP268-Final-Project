@@ -20,6 +20,10 @@ export class OrderService {
     });
   }
 
+  getById(orderId: number): Observable<Order> {
+  return this.http.get<Order>(`${this.apiUrl}/${orderId}`);
+}
+
   // User Story 3: one page of a customer's orders (newest first)
   getPagedByCustomer(customerId: number, page: number, pageSize = 5): Observable<PagedResult<Order>> {
     return this.http.get<PagedResult<Order>>(`${this.apiUrl}/customer/${customerId}`, {

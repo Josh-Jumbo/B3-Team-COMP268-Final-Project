@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { CustomerService } from '../services/customer-service';
 import { OrderService } from '../services/order-service';
 import { Customer } from '../customers/customers';
@@ -9,9 +10,10 @@ import { Order } from '../models/order';
 //  1. search for a customer (name or ID)
 //  2. show ONLY that customer's orders, 5 per page
 //  3. Previous / Next buttons browse all of the customer's orders
+// Reorder opens a separate page (User Story 1).
 @Component({
   selector: 'app-orders',
-  imports: [DatePipe, CurrencyPipe],
+  imports: [DatePipe, CurrencyPipe, RouterLink],
   templateUrl: './orders.html',
   styleUrl: './orders.css',
 })
@@ -29,20 +31,6 @@ export class Orders implements OnInit {
   loading = signal(false);
   error = signal('');
 
-reorderSource = signal<Order | null>(null);
-reorderPo = signal('');
-reorderLines = signal<ReorderDraftLine[]>([]);
-
-confirmOpen = signal(false);
-saving = signal(false);
-successMessage = signal('');
-formError = signal('');
-
-reorderTotal = computed(() =>
-  this.reorderLines().reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
-);
-
-  // customers matching the search box (first 10 shown)
   matches = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     if (!term) return [];
@@ -56,7 +44,6 @@ reorderTotal = computed(() =>
 
   constructor(private customerService: CustomerService, private orderService: OrderService) {}
 
-  // load all customers once so the search box can filter them
   ngOnInit() {
     this.customerService.getAll().subscribe({
       next: (data) => this.customers.set(data),
@@ -64,7 +51,6 @@ reorderTotal = computed(() =>
     });
   }
 
-  // customer chosen from the matches: load page 1 of their orders
   selectCustomer(customer: Customer) {
     this.selectedCustomer.set(customer);
     this.searchTerm.set('');
@@ -77,82 +63,6 @@ reorderTotal = computed(() =>
   calculateOrderTotal(order: Order): number {
     return order.orderLines?.reduce((sum, l) => sum + (l.unitPrice ?? 0) * l.quantity, 0) ?? 0;
   }
-
-
-updateQuantity(stockItemId: number, value: string) {
-  const quantity = Number(value);
-  this.reorderLines.update(lines =>
-    lines.map(line => line.stockItemId === stockItemId
-      ? { ...line, quantity: Number.isFinite(quantity) ? quantity : 0 }
-      : line)
-  );
-}
-
-removeLine(stockItemId: number) {
-  this.reorderLines.update(lines => lines.filter(line => line.stockItemId !== stockItemId));
-}
-
-startReorder(order: Order) {
-  this.successMessage.set('');
-  this.formError.set('');
-  this.confirmOpen.set(false);
-  this.reorderSource.set(order);
-  this.reorderPo.set('');
-  this.reorderLines.set(order.orderLines.map(line => ({
-    stockItemId: line.stockItemId,
-    description: line.description,
-    unitPrice: line.unitPrice ?? 0,
-    quantity: line.quantity
-  })));
-}
-
-cancelReorder() {
-  this.reorderSource.set(null);
-  this.reorderLines.set([]);
-  this.reorderPo.set('');
-  this.confirmOpen.set(false);
-  this.formError.set('');
-}
-
-reviewReorder() {
-  if (this.reorderLines().length === 0) {
-    this.formError.set('At least one line is required.');
-    return;
-  }
-  if (this.reorderLines().some(line => line.quantity < 1)) {
-    this.formError.set('Every quantity must be at least 1.');
-    return;
-  }
-  this.formError.set('');
-  this.confirmOpen.set(true);
-}
-
-saveReorder() {
-  const source = this.reorderSource();
-  if (!source || this.saving()) return;
-
-  const po = this.reorderPo().trim();
-  this.saving.set(true);
-  this.orderService.reorder({
-    sourceOrderId: source.orderId,
-    customerPurchaseOrderNumber: po || undefined,
-    lines: this.reorderLines().map(line => ({
-      stockItemId: line.stockItemId,
-      quantity: line.quantity
-    }))
-  }).subscribe({
-    next: (created) => {
-      this.successMessage.set(`Order #${created.orderId} was created.`);
-      this.saving.set(false);
-      this.cancelReorder();
-      this.loadPage(1);
-    },
-    error: () => {
-      this.saving.set(false);
-      this.formError.set('Could not save the reorder. Is the API running?');
-    }
-  });
-}
 
   private loadPage(page: number) {
     const customer = this.selectedCustomer();
@@ -174,10 +84,4 @@ saveReorder() {
       }
     });
   }
-}
-interface ReorderDraftLine {
-  stockItemId: number;
-  description: string;
-  unitPrice: number;
-  quantity: number;
 }
