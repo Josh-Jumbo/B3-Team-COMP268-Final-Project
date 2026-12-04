@@ -9,9 +9,13 @@
     <p class="error">{{ error() }}</p>
   }
 
-  @if (savedOrderId(); as orderId) {
-    <p class="saved">Order saved. Order # {{ orderId }}</p>
-  } @else if (!loading()) {
+@if (savedOrderId(); as orderId) {
+  <p class="saved">Order saved. Order # {{ orderId }}</p>
+  <div class="actions">
+    <a routerLink="/orders">Back to orders</a>
+    <a routerLink="/customers">Back to customers</a>
+  </div>
+} @else if (!loading()) {
     <table class="orders-table">
       <thead>
         <tr>

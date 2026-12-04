@@ -2,7 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { OrderService } from '../services/order-service';
-
+import { RouterLink } from '@angular/router';
 
 // One editable line on the New order page.
 // stockItemId is kept so the API knows which product to save.
@@ -18,7 +18,7 @@ interface DraftLine {
 
 @Component({
   selector: 'app-reorder',
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, RouterLink],
   templateUrl: './reorder.html',
   styleUrl: './reorder.css',
 })

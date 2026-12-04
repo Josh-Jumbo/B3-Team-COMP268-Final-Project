@@ -9,3 +9,5 @@
 .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
 .actions button { padding: 6px 14px; border: 1px solid #333; border-radius: 4px; background: #fff; cursor: pointer; }
 .secondary { color: #333; }
+.actions a { display: inline-block; padding: 6px 14px; border: 1px solid #333; border-radius: 4px;
+  background: #fff; color: #004085; text-decoration: none; }
