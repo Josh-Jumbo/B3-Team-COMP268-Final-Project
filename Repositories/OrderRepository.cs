@@ -48,6 +48,15 @@ namespace WWI.WebAPI.Repositories
                 .ThenByDescending(order => order.OrderId)
                 .ToListAsync();
         }
+        // Save a new order and its lines in one transaction (User Story 1).
+        // SaveChangesAsync inserts the order first, so the database generates the OrderId,
+       
+        public async Task<Order> AddAsync(Order order)
+        {
+            await _context.Orders.AddAsync(order);
+            await _context.SaveChangesAsync();
+            return order;
+        }
 
         // Retrieve ONE PAGE of the selected customer's orders (User Story 3).
         public async Task<(IEnumerable<Order> Items, int TotalCount)> GetPagedByCustomerAsync(

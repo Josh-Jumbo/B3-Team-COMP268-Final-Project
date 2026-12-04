@@ -1,7 +1,6 @@
 <div class="page-container">
   <h2>Orders</h2>
 
-  <!-- placeholder tells the user which data types to enter (instructor feedback) -->
   <input #searchInput
     type="text"
     class="search-bar"
@@ -56,6 +55,10 @@
           }
         </tbody>
       </table>
+
+      <div class="order-actions">
+        <a [routerLink]="['/orders/reorder', order.orderId]">Reorder</a>
+      </div>
     } @empty {
       @if (!loading() && !error()) { <p>This customer has no orders.</p> }
     }

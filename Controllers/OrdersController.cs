@@ -70,5 +70,30 @@ namespace WWI.WebAPI.Controllers
 
             return Ok(result);
         }
+
+        // POST: api/Orders/reorder
+        // User Story 1, save a new order copied from a previous order.
+        [HttpPost("reorder")]
+        public async Task<ActionResult<OrderDTO>> Reorder(ReorderRequestDTO request)
+        {
+            try
+            {
+                var created = await _orderService.ReorderAsync(request);
+
+                // Location points at the new order.
+                return CreatedAtAction(
+                    nameof(GetById),
+                    new { id = created.OrderId },
+                    created);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }

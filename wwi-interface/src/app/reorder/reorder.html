@@ -1,0 +1,47 @@
+<div class="page-container">
+  <h2>New order</h2>
+
+  @if (loading()) {
+    <p>Loading order...</p>
+  }
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+@if (savedOrderId(); as orderId) {
+  <p class="saved">Order saved. Order # {{ orderId }}</p>
+  <div class="actions">
+    <a routerLink="/orders">Back to orders</a>
+    <a routerLink="/customers">Back to customers</a>
+  </div>
+} @else if (!loading()) {
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Qty</th>
+          <th>Unit price</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of lines(); track line.stockItemId) {
+          <tr>
+            <td>{{ line.description }}</td>
+            <td><input type="number" min="1" [value]="line.quantity" (input)="updateQuantity(line.stockItemId, $any($event.target).value)" /></td>
+            <td class="num">{{ line.unitPrice | currency }}</td>
+            <td><button type="button" (click)="removeLine(line.stockItemId)">Remove</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="actions">
+      <button type="button" (click)="confirm()" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : 'Confirm' }}
+      </button>
+      <button type="button" class="secondary" (click)="cancel()" [disabled]="saving()">Cancel</button>
+    </div>
+  }
+</div>

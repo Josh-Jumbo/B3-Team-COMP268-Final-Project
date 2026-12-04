@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { CustomerService } from '../services/customer-service';
 import { OrderService } from '../services/order-service';
 import { Customer } from '../customers/customers';
@@ -9,9 +10,10 @@ import { Order } from '../models/order';
 //  1. search for a customer (name or ID)
 //  2. show ONLY that customer's orders, 5 per page
 //  3. Previous / Next buttons browse all of the customer's orders
+// Reorder opens a separate page (User Story 1).
 @Component({
   selector: 'app-orders',
-  imports: [DatePipe, CurrencyPipe],
+  imports: [DatePipe, CurrencyPipe, RouterLink],
   templateUrl: './orders.html',
   styleUrl: './orders.css',
 })
@@ -29,7 +31,6 @@ export class Orders implements OnInit {
   loading = signal(false);
   error = signal('');
 
-  // customers matching the search box (first 10 shown)
   matches = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
     if (!term) return [];
@@ -43,7 +44,6 @@ export class Orders implements OnInit {
 
   constructor(private customerService: CustomerService, private orderService: OrderService) {}
 
-  // load all customers once so the search box can filter them
   ngOnInit() {
     this.customerService.getAll().subscribe({
       next: (data) => this.customers.set(data),
@@ -51,7 +51,6 @@ export class Orders implements OnInit {
     });
   }
 
-  // customer chosen from the matches: load page 1 of their orders
   selectCustomer(customer: Customer) {
     this.selectedCustomer.set(customer);
     this.searchTerm.set('');

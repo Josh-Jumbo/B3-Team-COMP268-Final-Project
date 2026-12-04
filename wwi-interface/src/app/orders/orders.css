@@ -17,3 +17,15 @@
 .pager button { padding: 6px 16px; border: none; border-radius: 4px; background: #0056b3;
   color: #fff; cursor: pointer; }
 .pager button:disabled { background: #b8c4d0; cursor: not-allowed; }
+
+.order-actions { margin: -4px 0 16px; }
+.order-actions button, .reorder-form button { padding: 6px 14px; border: none; border-radius: 4px;
+  background: #0056b3; color: #fff; cursor: pointer; }
+.reorder-form { margin-top: 1.5rem; padding: 1rem; border: 1px solid #8FBC8F; border-radius: 8px; background: #fff; }
+.reorder-form input { margin-left: 0.5rem; padding: 4px 6px; }
+.reorder-form button + button { margin-left: 0.5rem; }
+.success { color: #0b6b2f; font-weight: 600; }
+.secondary { background: #6c757d !important; }
+.confirm-box { margin-top: 1rem; padding: 0.75rem; border: 1px solid #0056b3; border-radius: 6px; background: #f4f8fc; }
+.order-actions a { display: inline-block; padding: 6px 14px; border-radius: 4px;
+  background: #0056b3; color: #fff; text-decoration: none; }
