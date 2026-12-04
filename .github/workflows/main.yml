@@ -6,21 +6,41 @@ on:
   pull_request:
     branches: [ "main" ]
     #Operations TO-DO: Add manual trigger
+
+  workflow_dispatch:
+
+# Allow the workflow to read the repository.
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
   #Operations TO-DO: Replace or update steps to successfully trigger the workflow
+
+   # Stop the job if it takes longer than 15 minutes.
+    timeout-minutes: 15
+
+    env:
+      SOLUTION_PATH: WWI.WebAPI.sln
     steps:
-    - name: Checkout code
+     # Download the repository onto the runner.
+      - name: Checkout code
+        uses: actions/checkout@v6
 
+      # Install the SDK required by our project.
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "9.0.x"
 
-    - name: Setup .NET
+      # Download the project's NuGet packages.
+      - name: Restore dependencies
+        run: dotnet restore "$SOLUTION_PATH"
 
+      # Compile the solution without restoring packages again.
+      - name: Build solution
+        run: dotnet build "$SOLUTION_PATH" --configuration Release --no-restore
 
-    - name: Restore dependencies
-
-
-    - name: Build solution
-
-
-    - name: Check code formatting
+      # Fail if the source code needs formatting changes.
+      - name: Check code formatting
+        run: dotnet format "$SOLUTION_PATH" --verify-no-changes --no-restore
