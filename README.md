@@ -31,8 +31,8 @@ The team is implementing the following user stories in this iteration.
 
 ## View Complete Order History
 
-As a customer, I want to browse beyond my five most recent
-orders so that I can review older purchases.
+As a customer, browse beyond five most recent
+orders to review older purchases.
 
 - Search by customer name or customer ID in a separate Orders portal.
 - Display only orders belonging to the selected customer.
@@ -42,8 +42,8 @@ orders so that I can review older purchases.
 
 ## Reorder Previous Items
 
-As a customer, I want to select items from a previous order to
-start a new order so that I can purchase them again without
+As a customer, select items from a previous order to
+start a new order in order to purchase the items again without
 entering everything manually.
 
 - Select Reorder on a previous order.
@@ -65,7 +65,5 @@ Examples:
 This convention identifies who is responsible for each branch.
 Commit messages and pull requests describe the changes made.
 
-Team members work on their own branches and create pull requests
-through Visual Studio to merge changes into main. Another team
-member reviews each pull request before merging. The team works
-together to resolve any merge conflicts.
+We worked on our own branches and created pull requests
+through Visual Studio to merge changes into main. 
