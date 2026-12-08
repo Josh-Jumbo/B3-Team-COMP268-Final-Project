@@ -5,7 +5,7 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
-    #Operations TO-DO: Add manual trigger
+    #Add manual trigger
 
   workflow_dispatch:
 
@@ -15,7 +15,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-  #Operations TO-DO: Replace or update steps to successfully trigger the workflow
+  #steps to successfully trigger the workflow
 
    # Stop the job if it takes longer than 15 minutes.
     timeout-minutes: 15
