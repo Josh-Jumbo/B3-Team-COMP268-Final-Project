@@ -15,11 +15,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    
   #steps to successfully trigger the workflow
-
-   # Stop the job if it takes longer than 15 minutes.
-    timeout-minutes: 15
-
     env:
       SOLUTION_PATH: WWI.WebAPI.sln
     steps:
